@@ -1,0 +1,65 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme: white surfaces, blue brand, Plus Jakarta Sans. -->
+    <style name="Base.Theme.Khata" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/brandBlue</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="android:windowBackground">@color/surface</item>
+        <item name="android:statusBarColor">@color/brandBlue</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="fontFamily">@font/plus_jakarta_sans</item>
+    </style>
+
+    <style name="Theme.Khata" parent="Base.Theme.Khata" />
+
+    <!-- Base style for Khata custom styles -->
+    <style name="Khata" />
+
+    <style name="Khata.Label">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/textSecondary</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.06</item>
+    </style>
+
+    <style name="Khata.Heading">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/brandBlueDark</item>
+    </style>
+
+    <style name="Khata.Text">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/textSecondary</item>
+    </style>
+
+    <style name="Khata.Input">
+        <item name="android:background">@drawable/bg_input</item>
+        <item name="android:padding">13dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/textPrimary</item>
+        <item name="android:textColorHint">@color/textSecondary</item>
+        <item name="android:singleLine">true</item>
+    </style>
+
+    <style name="Khata.Button" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/brandBlue</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="cornerRadius">12dp</item>
+    </style>
+
+    <style name="Khata.Button.Ghost" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:textColor">@color/brandBlue</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="strokeColor">@color/accent</item>
+        <item name="cornerRadius">12dp</item>
+    </style>
+</resources>
