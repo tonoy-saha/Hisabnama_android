@@ -46,6 +46,14 @@ public class ProfileFragment extends Fragment {
             }
         });
 
+        Button btnExportLedger = view.findViewById(R.id.btnExportLedger);
+        Button btnExportPersonal = view.findViewById(R.id.btnExportPersonal);
+        Button btnExportStock = view.findViewById(R.id.btnExportStock);
+
+        if (btnExportLedger != null) btnExportLedger.setOnClickListener(v -> CsvExportUtil.exportLedgerCsv(requireActivity()));
+        if (btnExportPersonal != null) btnExportPersonal.setOnClickListener(v -> CsvExportUtil.exportPersonalCsv(requireActivity()));
+        if (btnExportStock != null) btnExportStock.setOnClickListener(v -> CsvExportUtil.exportStockCsv(requireActivity()));
+
         btnAdmin.setVisibility(ds.isAdmin ? View.VISIBLE : View.GONE);
         btnAdmin.setOnClickListener(new View.OnClickListener() {
             @Override

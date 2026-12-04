@@ -172,7 +172,7 @@ public class AdminActivity extends AppCompatActivity {
                     boolean first = true;
                     while ((line = br.readLine()) != null) {
                         if (first) {
-                            line = line.replace("﻿", "");
+                            line = line.replace("\uFEFF", "");
                             first = false;
                         }
                         if (line.trim().isEmpty()) continue;

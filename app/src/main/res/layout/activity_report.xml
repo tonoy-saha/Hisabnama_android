@@ -70,6 +70,13 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp" />
+
+        <com.khata.ledger.ExpenseChartView
+            android:id="@+id/reportChart"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" />
+
         <LinearLayout
             android:id="@+id/breakdownBox"
             android:layout_width="match_parent"

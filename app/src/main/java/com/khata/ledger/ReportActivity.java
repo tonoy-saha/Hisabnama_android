@@ -121,6 +121,12 @@ public class ReportActivity extends AppCompatActivity {
         Util.bindSummary(reportSummary, getString(R.string.reportCredit), getString(R.string.reportDebit),
                 getString(R.string.reportNet), credit, debit, credit - debit);
 
+        ExpenseChartView chart = findViewById(R.id.reportChart);
+        if (chart != null) {
+            chart.setData(byCat, catType, this);
+            chart.setVisibility(byCat.isEmpty() ? View.GONE : View.VISIBLE);
+        }
+
         int red = ContextCompat.getColor(this, R.color.debitRed);
         int blue = ContextCompat.getColor(this, R.color.creditBlue);
         int faded = ContextCompat.getColor(this, R.color.textSecondary);

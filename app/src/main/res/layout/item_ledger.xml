@@ -77,31 +77,23 @@
             android:textColor="@color/brandBlue"
             android:textSize="11.5sp"
             android:textStyle="bold" />
-        <TextView
+        <ImageView
             android:id="@+id/btnEdit"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="0dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:background="@drawable/bg_input"
-            android:paddingStart="14dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="14dp"
-            android:paddingBottom="4dp"
-            android:text="✎"
-            android:textColor="@color/brandBlue"
-            android:textSize="16sp" />
-        <TextView
+            android:contentDescription="Edit Entry"
+            android:padding="6dp"
+            android:src="@drawable/ic_edit" />
+
+        <ImageView
             android:id="@+id/btnDelete"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:layout_marginStart="8dp"
             android:background="@drawable/bg_input"
-            android:paddingStart="14dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="14dp"
-            android:paddingBottom="4dp"
-            android:text="×"
-            android:textColor="@color/brandBlue"
-            android:textSize="16sp" />
+            android:contentDescription="Delete Entry"
+            android:padding="6dp"
+            android:src="@drawable/ic_delete" />
     </LinearLayout>
 </LinearLayout>

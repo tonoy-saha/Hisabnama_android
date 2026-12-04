@@ -120,12 +120,11 @@ public class LedgerFragment extends Fragment {
             }
         });
 
-        btnAddEntry.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(new Intent(getContext(), EntryActivity.class));
-            }
-        });
+        btnAddEntry.setOnClickListener(v -> startActivity(new Intent(getContext(), EntryActivity.class)));
+        Button btnExportCsv = view.findViewById(R.id.btnExportCsv);
+        if (btnExportCsv != null) {
+            btnExportCsv.setOnClickListener(v -> CsvExportUtil.exportLedgerCsv(requireActivity()));
+        }
         btnClearAll.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -229,6 +228,23 @@ public class LedgerFragment extends Fragment {
             tvStmtPhone.setVisibility(ph == null || ph.isEmpty() ? View.GONE : View.VISIBLE);
             Util.bindSummary(stmtSummary, getString(R.string.totalCredit), getString(R.string.totalDebit),
                     getString(R.string.psBalance), c, d, c - d);
+
+            final double totCredit = c;
+            final double totDebit = d;
+            final double netBal = c - d;
+            final String currentParty = partyFilter;
+            final String currentPhone = ph;
+            final List<Ledger> partyEntries = new ArrayList<>(base);
+
+            Button btnShareStmt = getView() != null ? (Button) getView().findViewById(R.id.btnShareStmt) : null;
+            Button btnRemindCustomer = getView() != null ? (Button) getView().findViewById(R.id.btnRemindCustomer) : null;
+            if (btnShareStmt != null) {
+                btnShareStmt.setOnClickListener(v -> ShareUtil.shareStatementPdf(requireActivity(), currentParty, currentPhone, partyEntries, totCredit, totDebit, netBal));
+            }
+            if (btnRemindCustomer != null) {
+                btnRemindCustomer.setOnClickListener(v -> ReminderUtil.showReminderDialog(requireContext(), currentParty, netBal));
+            }
+
             stmtCard.setVisibility(View.VISIBLE);
         } else {
             stmtCard.setVisibility(View.GONE);

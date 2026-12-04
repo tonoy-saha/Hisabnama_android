@@ -121,13 +121,20 @@ public class MainActivity extends AppCompatActivity {
 
     /** Loads the user's document once; the tabs read from DataStore afterwards. */
     private void loadData() {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) {
+            startActivity(new Intent(this, LoginActivity.class));
+            finish();
+            return;
+        }
+
         loadingBox.setVisibility(View.VISIBLE);
         progress.setVisibility(View.VISIBLE);
         btnRetry.setVisibility(View.GONE);
         tvLoading.setText(R.string.loading);
 
         final DataStore ds = DataStore.get();
-        ds.load(FirebaseAuth.getInstance().getCurrentUser().getUid(), new Cb<Boolean>() {
+        ds.load(user.getUid(), new Cb<Boolean>() {
             @Override
             public void on(Boolean ok) {
                 if (isFinishing() || isDestroyed()) return;
@@ -152,8 +159,22 @@ public class MainActivity extends AppCompatActivity {
     private void ready(boolean showTab) {
         loadingBox.setVisibility(View.GONE);
         updateShopName();
+        checkNotificationAndNotify();
         if (showTab) openTab(currentTab);
         else highlight(currentTab);
+    }
+
+    private void checkNotificationAndNotify() {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS)
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 101);
+            } else {
+                OverdueNotificationReceiver.checkAndNotifyOverdue(this);
+            }
+        } else {
+            OverdueNotificationReceiver.checkAndNotifyOverdue(this);
+        }
     }
 
     public void updateShopName() {
@@ -172,7 +193,7 @@ public class MainActivity extends AppCompatActivity {
         highlight(1);
     }
 
-    private void openTab(int tab) {
+    public void openTab(int tab) {
         currentTab = tab;
         Fragment fragment;
         switch (tab) {

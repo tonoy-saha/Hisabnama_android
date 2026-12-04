@@ -116,16 +116,43 @@ public class PersonalFragment extends Fragment {
         String term = search.toLowerCase(Locale.ROOT);
 
         shown.clear();
+        java.util.Map<String, double[]> byCat = new java.util.LinkedHashMap<>();
+        java.util.Map<String, String> catType = new java.util.LinkedHashMap<>();
+
         for (Expense e : ds.expenses) {
             if (!e.getDate().startsWith(month)) continue;
             if (!term.isEmpty() && !(e.getCategory().toLowerCase(Locale.ROOT).contains(term)
                     || Util.catLabel(requireContext(), e.getCategory()).toLowerCase(Locale.ROOT).contains(term)
                     || e.getNote().toLowerCase(Locale.ROOT).contains(term))) continue;
             shown.add(e);
+
+            double[] t = byCat.get(e.getCategory());
+            if (t == null) {
+                t = new double[]{0};
+                byCat.put(e.getCategory(), t);
+                catType.put(e.getCategory(), e.getType());
+            }
+            t[0] += e.getAmount();
         }
         Collections.sort(shown, (x, y) -> y.getDate().compareTo(x.getDate()));
         expenseAdapter.notifyDataSetChanged();
         tvEmptyExpense.setVisibility(shown.isEmpty() ? View.VISIBLE : View.GONE);
+
+        View chartCard = getView() != null ? getView().findViewById(R.id.chartCard) : null;
+        ExpenseChartView chart = getView() != null ? getView().findViewById(R.id.expenseChart) : null;
+        if (chartCard != null && chart != null) {
+            if (byCat.isEmpty()) {
+                chartCard.setVisibility(View.GONE);
+            } else {
+                chart.setData(byCat, catType, requireContext());
+                chartCard.setVisibility(View.VISIBLE);
+            }
+        }
+
+        Button btnExportCsv = getView() != null ? getView().findViewById(R.id.btnExportCsv) : null;
+        if (btnExportCsv != null) {
+            btnExportCsv.setOnClickListener(v -> CsvExportUtil.exportPersonalCsv(requireActivity()));
+        }
 
         // this-month totals
         double c = 0, d = 0;

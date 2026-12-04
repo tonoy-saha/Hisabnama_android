@@ -73,6 +73,11 @@ public class StockFragment extends Fragment {
         rvStock.setAdapter(stockAdapter);
         rvStock.setLayoutManager(new LinearLayoutManager(getContext()));
 
+        Button btnExportStockCsv = view.findViewById(R.id.btnExportStockCsv);
+        if (btnExportStockCsv != null) {
+            btnExportStockCsv.setOnClickListener(v -> CsvExportUtil.exportStockCsv(requireActivity()));
+        }
+
         btnAddStock.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -167,12 +172,42 @@ public class StockFragment extends Fragment {
 
     private void refreshList() {
         shown.clear();
+        double totalQty = 0;
+        double totalInvestment = 0;
+        double totalProfit = 0;
+
         for (Stock s : DataStore.get().stock) {
-            if (ALL.equals(filter) || s.getCommodity().equals(filter)) shown.add(s);
+            if (ALL.equals(filter) || s.getCommodity().equals(filter)) {
+                shown.add(s);
+                totalQty += s.getQuantity();
+                totalInvestment += s.getQuantity() * s.getBuyPrice();
+                if (s.getSellPrice() != null) {
+                    totalProfit += (s.getSellPrice() - s.getBuyPrice()) * s.getQuantity();
+                }
+            }
         }
         Collections.sort(shown, (x, y) -> y.getDate().compareTo(x.getDate()));
         stockAdapter.notifyDataSetChanged();
         tvEmptyStock.setVisibility(shown.isEmpty() ? View.VISIBLE : View.GONE);
+
+        LinearLayout stockSummaryCard = getView() != null ? getView().findViewById(R.id.stockSummaryCard) : null;
+        LinearLayout summaryRows = getView() != null ? getView().findViewById(R.id.stockSummaryRows) : null;
+        if (stockSummaryCard != null && summaryRows != null) {
+            if (shown.isEmpty()) {
+                stockSummaryCard.setVisibility(View.GONE);
+            } else {
+                summaryRows.removeAllViews();
+                LayoutInflater inflater = LayoutInflater.from(getContext());
+                int blue = ContextCompat.getColor(requireContext(), R.color.creditBlue);
+                int red = ContextCompat.getColor(requireContext(), R.color.debitRed);
+                int ink = ContextCompat.getColor(requireContext(), R.color.textPrimary);
+
+                Util.addKv(inflater, summaryRows, "Total Stock Quantity", Util.fmt(totalQty) + " units", ink);
+                Util.addKv(inflater, summaryRows, "Total Investment", "৳ " + Util.fmt(totalInvestment), ink);
+                Util.addKv(inflater, summaryRows, "Realized Profit / Loss", "৳ " + Util.fmt(totalProfit), totalProfit >= 0 ? blue : red);
+                stockSummaryCard.setVisibility(View.VISIBLE);
+            }
+        }
     }
 
     private void deleteStock(final Stock stock) {

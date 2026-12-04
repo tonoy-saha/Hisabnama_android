@@ -28,6 +28,15 @@
                 android:text="@string/addStockBtn" />
 
             <Button
+                android:id="@+id/btnExportStockCsv"
+                style="@style/Khata.Button.Ghost"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:text="Export CSV" />
+
+            <Button
                 android:id="@+id/btnPrediction"
                 style="@style/Khata.Button.Ghost"
                 android:layout_width="0dp"
@@ -35,6 +44,30 @@
                 android:layout_weight="1"
                 android:layout_marginStart="8dp"
                 android:text="@string/navPredictionTitle" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/stockSummaryCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_card_highlight"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView
+                style="@style/Khata.Heading"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="14sp"
+                android:text="Stock Summary &amp; Profit" />
+
+            <LinearLayout
+                android:id="@+id/stockSummaryRows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="vertical" />
         </LinearLayout>
         <Spinner
             android:id="@+id/spStockFilter"

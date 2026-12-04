@@ -78,6 +78,8 @@ public class LoginActivity extends AppCompatActivity {
         btnSignUp = findViewById(R.id.btnSignUp);
         btnGoogle = findViewById(R.id.btnGoogle);
 
+        TextView btnForgotPassword = findViewById(R.id.btnForgotPassword);
+
         btnSignIn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -90,6 +92,9 @@ public class LoginActivity extends AppCompatActivity {
                 signUp();
             }
         });
+        if (btnForgotPassword != null) {
+            btnForgotPassword.setOnClickListener(v -> forgotPassword());
+        }
         btnGoogle.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -177,6 +182,24 @@ public class LoginActivity extends AppCompatActivity {
         }
         busy(true);
         auth.createUserWithEmailAndPassword(email, password).addOnCompleteListener(afterAuth);
+    }
+
+    private void forgotPassword() {
+        tvError.setVisibility(View.GONE);
+        String email = etEmail.getText().toString().trim();
+        if (email.isEmpty()) {
+            showError(getString(R.string.errInvalidEmail));
+            return;
+        }
+        busy(true);
+        auth.sendPasswordResetEmail(email).addOnCompleteListener(task -> {
+            busy(false);
+            if (task.isSuccessful()) {
+                Util.toast(LoginActivity.this, getString(R.string.passwordResetSent));
+            } else {
+                showError(friendly(task.getException()));
+            }
+        });
     }
 
     private void firebaseGoogle(String idToken) {

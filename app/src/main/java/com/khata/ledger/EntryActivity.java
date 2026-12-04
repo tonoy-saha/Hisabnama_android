@@ -249,14 +249,23 @@ public class EntryActivity extends AppCompatActivity {
     /** The "last entry" bill, so the shop can confirm the numbers before handing over cash. */
     private void renderReceipt() {
         receiptRows.removeAllViews();
+        LinearLayout receiptActions = findViewById(R.id.btnShareReceiptPdf) != null ? (LinearLayout) findViewById(R.id.btnShareReceiptPdf).getParent() : null;
         Ledger e = lastReceipt;
         if (e == null) {
             tvReceiptEmpty.setVisibility(View.VISIBLE);
             receiptRows.setVisibility(View.GONE);
+            if (receiptActions != null) receiptActions.setVisibility(View.GONE);
             return;
         }
         tvReceiptEmpty.setVisibility(View.GONE);
         receiptRows.setVisibility(View.VISIBLE);
+        if (receiptActions != null) {
+            receiptActions.setVisibility(View.VISIBLE);
+            Button btnPdf = findViewById(R.id.btnShareReceiptPdf);
+            Button btnImg = findViewById(R.id.btnShareReceiptImage);
+            if (btnPdf != null) btnPdf.setOnClickListener(v -> ShareUtil.shareReceiptPdf(EntryActivity.this, lastReceipt));
+            if (btnImg != null) btnImg.setOnClickListener(v -> ShareUtil.shareImage(EntryActivity.this, receiptPanel, "Receipt_" + Math.round(lastReceipt.getId())));
+        }
 
         android.view.LayoutInflater inflater = getLayoutInflater();
         boolean credit = "credit".equals(e.getType());

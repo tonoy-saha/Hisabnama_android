@@ -160,6 +160,13 @@ public class PredictionActivity extends AppCompatActivity {
         tvStat[2].setTextColor(pr.trendPct >= 0 ? red : blue);
         statsRow.setVisibility(View.VISIBLE);
 
+        LinearLayout chartCard = findViewById(R.id.chartCard);
+        PriceChartView chart = findViewById(R.id.priceChart);
+        if (chartCard != null && chart != null) {
+            chart.setData(entries);
+            chartCard.setVisibility(entries.isEmpty() ? View.GONE : View.VISIBLE);
+        }
+
         int verdictText;
         int verdictColor;
         if ("rise".equals(pr.verdict)) {

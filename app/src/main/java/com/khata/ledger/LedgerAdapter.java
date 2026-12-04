@@ -83,7 +83,8 @@ public class LedgerAdapter extends RecyclerView.Adapter<LedgerAdapter.LedgerView
     }
 
     public static class LedgerViewHolder extends RecyclerView.ViewHolder {
-        TextView mDate, mType, mParty, mAmount, mDetail, mBalance, mEdit, mDelete;
+        TextView mDate, mType, mParty, mAmount, mDetail, mBalance;
+        View mEdit, mDelete;
 
         public LedgerViewHolder(@NonNull View itemView) {
             super(itemView);

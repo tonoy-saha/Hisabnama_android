@@ -42,6 +42,46 @@
             android:layout_marginTop="4dp"
             android:hint="@string/shopNamePlaceholder"
             android:inputType="textCapWords" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                style="@style/Khata.Heading"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="15sp"
+                android:text="Data Export &amp; Backup (CSV)" />
+
+            <Button
+                android:id="@+id/btnExportLedger"
+                style="@style/Khata.Button.Ghost"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Export Business Ledger CSV" />
+
+            <Button
+                android:id="@+id/btnExportPersonal"
+                style="@style/Khata.Button.Ghost"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Export Personal Ledger CSV" />
+
+            <Button
+                android:id="@+id/btnExportStock"
+                style="@style/Khata.Button.Ghost"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Export Stock Records CSV" />
+        </LinearLayout>
+
         <Button
             android:id="@+id/btnAdmin"
             style="@style/Khata.Button.Ghost"

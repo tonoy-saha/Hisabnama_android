@@ -70,7 +70,8 @@ public class StockAdapter extends RecyclerView.Adapter<StockAdapter.StockViewHol
     }
 
     public static class StockViewHolder extends RecyclerView.ViewHolder {
-        TextView mDate, mCommodity, mLine, mProfit, mNote, mDelete;
+        TextView mDate, mCommodity, mLine, mProfit, mNote;
+        View mDelete;
 
         public StockViewHolder(@NonNull View itemView) {
             super(itemView);

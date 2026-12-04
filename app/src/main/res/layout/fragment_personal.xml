@@ -26,9 +26,35 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp" />
+
+        <LinearLayout
+            android:id="@+id/chartCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="12dp"
+            android:visibility="gone">
+
+            <TextView
+                style="@style/Khata.Heading"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="14sp"
+                android:text="Monthly Expenses Chart" />
+
+            <com.khata.ledger.ExpenseChartView
+                android:id="@+id/expenseChart"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" />
+        </LinearLayout>
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
             android:orientation="horizontal">
 
             <Button
@@ -39,6 +65,15 @@
                 android:layout_weight="1"
                 android:layout_marginStart="0dp"
                 android:text="@string/addExpenseBtn" />
+
+            <Button
+                android:id="@+id/btnExportCsv"
+                style="@style/Khata.Button.Ghost"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:text="Export CSV" />
 
             <Button
                 android:id="@+id/btnReport"

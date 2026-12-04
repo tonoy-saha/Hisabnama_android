@@ -26,7 +26,7 @@
     <string name="homeCreditLabel">Total Credit</string>
     <string name="homeDebitLabel">Total Debit</string>
     <string name="homeNetLabel">Net Balance</string>
-    <string name="backLink">← Back</string>
+    <string name="backLink">Back</string>
     <string name="overdueHeading">Overdue Customers (30+ days)</string>
     <string name="noOverdue">No customers overdue — nice work.</string>
     <string name="daysOverdue">days</string>
@@ -43,7 +43,7 @@
     <string name="partyPlaceholder">e.g. Karim Mia</string>
     <string name="commodityPlaceholder">e.g. Onion, Lentil, Rice</string>
     <string name="notePlaceholder">optional</string>
-    <string name="addEntryBtn">+ Add Entry</string>
+    <string name="addEntryBtn">Add Entry</string>
     <string name="saveChangesBtn">Save changes</string>
     <string name="cancelEditBtn">Cancel edit</string>
     <string name="savedText">Saved.</string>
@@ -93,7 +93,7 @@
     <string name="lblStockBuy">Buy price (per kg/maund)</string>
     <string name="lblStockSell">Sell price (optional)</string>
     <string name="lblStockQty">Quantity (kg/maund)</string>
-    <string name="addStockBtn">+ Add Stock Entry</string>
+    <string name="addStockBtn">Add Stock Entry</string>
     <string name="thBuy">Buy</string>
     <string name="thSell">Sell</string>
     <string name="thQty">Qty</string>
@@ -177,11 +177,11 @@
     <string name="predWeatherUnavailable">Live weather is unavailable right now.</string>
     <string name="predWeatherLocationLabel">Dhaka, Bangladesh</string>
     <string name="adminSub">Bulk-import commodity price history (CSV with columns Date, Commodity, Price, Weather — Weather optional).</string>
-    <string name="adminImportCsv">⬆ Import price history CSV</string>
+    <string name="adminImportCsv">Import price history CSV</string>
     <string name="adminManualHeading">Add a single price point</string>
     <string name="lblPrice">Price</string>
     <string name="lblWeather">Weather (optional)</string>
-    <string name="addPricePoint">+ Add price point</string>
+    <string name="addPricePoint">Add price point</string>
     <string name="adminCommoditiesHeading">Commodities currently in priceHistory</string>
     <string name="adminNone">No commodities yet.</string>
     <string name="adminReplace">Replace</string>
@@ -191,9 +191,9 @@
     <string name="lblExpenseCategory">Category</string>
     <string name="lblExpenseAmount">Amount (৳)</string>
     <string name="selectCategory">Select a category</string>
-    <string name="debitArrow">→ Debit (expense)</string>
-    <string name="creditArrow">→ Credit (income)</string>
-    <string name="addExpenseBtn">+ Add Expense</string>
+    <string name="debitArrow">Debit (expense)</string>
+    <string name="creditArrow">Credit (income)</string>
+    <string name="addExpenseBtn">Add Expense</string>
     <string name="emptyExpense">No expenses logged this month yet.</string>
     <string name="expTotalCredit">Total Credit (income)</string>
     <string name="expTotalDebit">Total Debit (expense)</string>
@@ -204,8 +204,8 @@
     <string name="reportDebit">Debit (expense)</string>
     <string name="reportNet">Net profit/loss</string>
     <string name="noExpenseThisMonth">No expenses logged for this month.</string>
-    <string name="showMoreEntries">Show entries ▾</string>
-    <string name="showLessEntries">Hide entries ▴</string>
+    <string name="showMoreEntries">Show entries</string>
+    <string name="showLessEntries">Hide entries</string>
     <string name="email">Email</string>
     <string name="password">Password</string>
     <string name="signIn">Sign In</string>
@@ -235,6 +235,8 @@
     <string name="adminUploading">Uploading…</string>
     <string name="adminFinished">Import finished: %1$d/%2$d commodities saved. %3$d row(s) skipped, %4$d failed (check your admin permissions).</string>
     <string name="syncFailed">Cloud sync failed: %1$s</string>
+    <string name="forgotPassword">Forgot Password?</string>
+    <string name="passwordResetSent">Password reset email sent. Please check your inbox.</string>
     <string-array name="categories">
         <item>Salary</item>
         <item>Savings</item>

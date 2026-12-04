@@ -72,7 +72,8 @@ public class ExpenseAdapter extends RecyclerView.Adapter<ExpenseAdapter.ExpenseV
     }
 
     public static class ExpenseViewHolder extends RecyclerView.ViewHolder {
-        TextView mDate, mType, mCategory, mAmount, mNote, mEdit, mDelete;
+        TextView mDate, mType, mCategory, mAmount, mNote;
+        View mEdit, mDelete;
 
         public ExpenseViewHolder(@NonNull View itemView) {
             super(itemView);
