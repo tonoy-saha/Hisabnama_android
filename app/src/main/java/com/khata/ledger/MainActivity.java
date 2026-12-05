@@ -165,6 +165,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void checkNotificationAndNotify() {
+        OverdueWorker.scheduleDailyCheck(this);
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS)
                     != android.content.pm.PackageManager.PERMISSION_GRANTED) {

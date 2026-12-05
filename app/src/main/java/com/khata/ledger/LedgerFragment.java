@@ -120,10 +120,20 @@ public class LedgerFragment extends Fragment {
             }
         });
 
-        btnAddEntry.setOnClickListener(v -> startActivity(new Intent(getContext(), EntryActivity.class)));
+        btnAddEntry.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(getContext(), EntryActivity.class));
+            }
+        });
         Button btnExportCsv = view.findViewById(R.id.btnExportCsv);
         if (btnExportCsv != null) {
-            btnExportCsv.setOnClickListener(v -> CsvExportUtil.exportLedgerCsv(requireActivity()));
+            btnExportCsv.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    CsvExportUtil.exportLedgerCsv(requireActivity());
+                }
+            });
         }
         btnClearAll.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -131,9 +141,6 @@ public class LedgerFragment extends Fragment {
                 new AlertDialog.Builder(requireContext())
                         .setMessage(R.string.confirmClearLedger)
                         .setPositiveButton(R.string.yes, (d, w) -> {
-                            for (Ledger e : DataStore.get().entries) {
-                                DataStore.get().trackDeleteLedger(e.getId());
-                            }
                             DataStore.get().entries.clear();
                             DataStore.get().save();
                             partyFilter = ALL;
@@ -209,7 +216,7 @@ public class LedgerFragment extends Fragment {
         balances.clear();
         double run = 0;
         for (Ledger e : chrono) {
-            run += "credit".equals(e.getType()) ? e.getAmount() : -e.getAmount();
+            run += "debit".equals(e.getType()) ? e.getAmount() : -e.getAmount();
             balances.put(e.getId(), run);
         }
         shown.clear();
@@ -229,13 +236,14 @@ public class LedgerFragment extends Fragment {
             String ph = ds.partyContacts.get(partyFilter);
             tvStmtPhone.setText(ph == null ? "" : ph);
             tvStmtPhone.setVisibility(ph == null || ph.isEmpty() ? View.GONE : View.VISIBLE);
-            Util.bindSummary(stmtSummary, getString(R.string.totalCredit), getString(R.string.totalDebit),
-                    getString(R.string.psBalance), c, d, c - d);
 
             final double totCredit = c;
             final double totDebit = d;
-            final double netBal = c - d;
             final double dueBal = d - c;
+            final String balLabel = dueBal >= 0 ? getString(R.string.psBalanceDue) : getString(R.string.psBalanceAdvance);
+            Util.bindSummary(stmtSummary, getString(R.string.totalCredit), getString(R.string.totalDebit),
+                    balLabel, c, d, Math.abs(dueBal));
+
             final String currentParty = partyFilter;
             final String currentPhone = ph;
             final List<Ledger> partyEntries = new ArrayList<>(base);
@@ -243,12 +251,22 @@ public class LedgerFragment extends Fragment {
             Button btnShareStmt = getView() != null ? (Button) getView().findViewById(R.id.btnShareStmt) : null;
             Button btnRemindCustomer = getView() != null ? (Button) getView().findViewById(R.id.btnRemindCustomer) : null;
             if (btnShareStmt != null) {
-                btnShareStmt.setOnClickListener(v -> ShareUtil.shareStatementPdf(requireActivity(), currentParty, currentPhone, partyEntries, totCredit, totDebit, netBal));
+                btnShareStmt.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        ShareUtil.shareStatementPdf(requireActivity(), currentParty, currentPhone, partyEntries, totCredit, totDebit, totCredit - totDebit);
+                    }
+                });
             }
             if (btnRemindCustomer != null) {
                 if (dueBal > 0) {
                     btnRemindCustomer.setVisibility(View.VISIBLE);
-                    btnRemindCustomer.setOnClickListener(v -> ReminderUtil.showReminderDialog(requireContext(), currentParty, dueBal));
+                    btnRemindCustomer.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            ReminderUtil.showReminderDialog(requireContext(), currentParty, dueBal);
+                        }
+                    });
                 } else {
                     btnRemindCustomer.setVisibility(View.GONE);
                 }
@@ -268,8 +286,10 @@ public class LedgerFragment extends Fragment {
             else d += e.getAmount();
         }
         tvMonth.setText(Util.monthName(requireContext(), Integer.parseInt(month.substring(5))) + " " + month.substring(0, 4));
+        double monthDue = d - c;
+        String monthLabel = monthDue >= 0 ? getString(R.string.psBalanceDue) : getString(R.string.psBalanceAdvance);
         Util.bindSummary(monthSummary, getString(R.string.totalCredit), getString(R.string.totalDebit),
-                getString(R.string.netBalance), c, d, c - d);
+                monthLabel, c, d, Math.abs(monthDue));
     }
 
     private void deleteEntry(final Ledger entry) {
@@ -277,7 +297,6 @@ public class LedgerFragment extends Fragment {
         final int idx = ds.entries.indexOf(entry);
         if (idx < 0) return;
         ds.entries.remove(idx);
-        ds.trackDeleteLedger(entry.getId());
         ds.save();
         refreshAll();
         Snackbar.make(requireView(), R.string.deletedText, Snackbar.LENGTH_LONG)

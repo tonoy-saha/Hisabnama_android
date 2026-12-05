@@ -93,7 +93,12 @@ public class LoginActivity extends AppCompatActivity {
             }
         });
         if (btnForgotPassword != null) {
-            btnForgotPassword.setOnClickListener(v -> forgotPassword());
+            btnForgotPassword.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    forgotPassword();
+                }
+            });
         }
         btnGoogle.setOnClickListener(new View.OnClickListener() {
             @Override

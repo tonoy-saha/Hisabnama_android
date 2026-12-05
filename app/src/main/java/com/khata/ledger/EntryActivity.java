@@ -263,8 +263,22 @@ public class EntryActivity extends AppCompatActivity {
             receiptActions.setVisibility(View.VISIBLE);
             Button btnPdf = findViewById(R.id.btnShareReceiptPdf);
             Button btnImg = findViewById(R.id.btnShareReceiptImage);
-            if (btnPdf != null) btnPdf.setOnClickListener(v -> ShareUtil.shareReceiptPdf(EntryActivity.this, lastReceipt));
-            if (btnImg != null) btnImg.setOnClickListener(v -> ShareUtil.shareImage(EntryActivity.this, receiptPanel, "Receipt_" + Math.round(lastReceipt.getId())));
+            if (btnPdf != null) {
+                btnPdf.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        ShareUtil.shareReceiptPdf(EntryActivity.this, lastReceipt);
+                    }
+                });
+            }
+            if (btnImg != null) {
+                btnImg.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        ShareUtil.shareImage(EntryActivity.this, receiptPanel, "Receipt_" + Math.round(lastReceipt.getId()));
+                    }
+                });
+            }
         }
 
         android.view.LayoutInflater inflater = getLayoutInflater();

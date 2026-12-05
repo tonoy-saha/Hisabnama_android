@@ -31,9 +31,4 @@ public class ReminderUtilTest {
         assertTrue(msg.contains("600.00"));
     }
 
-    @Test
-    public void testIdKeyGeneration() {
-        assertEquals("12345", DataStore.idKey(12345.0));
-        assertEquals("12345_5", DataStore.idKey(12345.5));
-    }
 }

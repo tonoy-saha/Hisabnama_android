@@ -51,10 +51,38 @@ public class ProfileFragment extends Fragment {
         Button btnExportStock = view.findViewById(R.id.btnExportStock);
         Button btnExportOrders = view.findViewById(R.id.btnExportOrders);
 
-        if (btnExportLedger != null) btnExportLedger.setOnClickListener(v -> CsvExportUtil.exportLedgerCsv(requireActivity()));
-        if (btnExportPersonal != null) btnExportPersonal.setOnClickListener(v -> CsvExportUtil.exportPersonalCsv(requireActivity()));
-        if (btnExportStock != null) btnExportStock.setOnClickListener(v -> CsvExportUtil.exportStockCsv(requireActivity()));
-        if (btnExportOrders != null) btnExportOrders.setOnClickListener(v -> CsvExportUtil.exportOrdersCsv(requireActivity()));
+        if (btnExportLedger != null) {
+            btnExportLedger.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    CsvExportUtil.exportLedgerCsv(requireActivity());
+                }
+            });
+        }
+        if (btnExportPersonal != null) {
+            btnExportPersonal.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    CsvExportUtil.exportPersonalCsv(requireActivity());
+                }
+            });
+        }
+        if (btnExportStock != null) {
+            btnExportStock.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    CsvExportUtil.exportStockCsv(requireActivity());
+                }
+            });
+        }
+        if (btnExportOrders != null) {
+            btnExportOrders.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    CsvExportUtil.exportOrdersCsv(requireActivity());
+                }
+            });
+        }
 
         btnAdmin.setVisibility(ds.isAdmin ? View.VISIBLE : View.GONE);
         btnAdmin.setOnClickListener(new View.OnClickListener() {

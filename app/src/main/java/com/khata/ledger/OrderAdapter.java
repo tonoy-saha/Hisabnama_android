@@ -70,35 +70,64 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
         }
         holder.mStatus.setTextColor(statusColor);
 
-        holder.mStatus.setOnClickListener(v -> listener.onStatusChange(order));
-        holder.mConvertToLedger.setOnClickListener(v -> listener.onConvertToLedger(order));
+        holder.mStatus.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                listener.onStatusChange(order);
+            }
+        });
+        holder.mConvertToLedger.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                listener.onConvertToLedger(order);
+            }
+        });
 
-        holder.mEdit.setOnClickListener(v -> listener.onEdit(order));
-        holder.mDelete.setOnClickListener(v -> listener.onDelete(order));
+        holder.mEdit.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                listener.onEdit(order);
+            }
+        });
+        holder.mDelete.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                listener.onDelete(order);
+            }
+        });
 
         final String phone = order.getPhone().isEmpty() ? DataStore.get().partyContacts.get(order.getParty()) : order.getPhone();
 
-        holder.mCall.setOnClickListener(v -> {
-            if (phone == null || phone.trim().isEmpty()) {
-                ReminderUtil.showOrderContactDialog(context, order);
-            } else {
-                ReminderUtil.callCustomer(context, phone);
+        holder.mCall.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (phone == null || phone.trim().isEmpty()) {
+                    ReminderUtil.showOrderContactDialog(context, order);
+                } else {
+                    ReminderUtil.callCustomer(context, phone);
+                }
             }
         });
 
-        holder.mSms.setOnClickListener(v -> {
-            if (phone == null || phone.trim().isEmpty()) {
-                ReminderUtil.showOrderContactDialog(context, order);
-            } else {
-                ReminderUtil.sendOrderSms(context, phone, order);
+        holder.mSms.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (phone == null || phone.trim().isEmpty()) {
+                    ReminderUtil.showOrderContactDialog(context, order);
+                } else {
+                    ReminderUtil.sendOrderSms(context, phone, order);
+                }
             }
         });
 
-        holder.mWhatsapp.setOnClickListener(v -> {
-            if (phone == null || phone.trim().isEmpty()) {
-                ReminderUtil.showOrderContactDialog(context, order);
-            } else {
-                ReminderUtil.sendOrderWhatsApp(context, phone, order);
+        holder.mWhatsapp.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (phone == null || phone.trim().isEmpty()) {
+                    ReminderUtil.showOrderContactDialog(context, order);
+                } else {
+                    ReminderUtil.sendOrderWhatsApp(context, phone, order);
+                }
             }
         });
     }

@@ -15,6 +15,8 @@ import androidx.core.content.FileProvider;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class ShareUtil {
@@ -177,7 +179,9 @@ public class ShareUtil {
             }
             y += 20;
 
-            canvas.drawText("Total Credit: ৳" + Util.fmt(credit) + "   Total Debit: ৳" + Util.fmt(debit) + "   Balance: ৳" + Util.fmt(net), 40, y, boldPaint);
+            double due = debit - credit;
+            String balText = (due >= 0 ? "Due: ৳" : "Advance: ৳") + Util.fmt(Math.abs(due));
+            canvas.drawText("Total Credit: ৳" + Util.fmt(credit) + "   Total Debit: ৳" + Util.fmt(debit) + "   " + balText, 40, y, boldPaint);
             y += 16;
             canvas.drawLine(40, y, 555, y, linePaint);
             y += 24;
@@ -191,7 +195,13 @@ public class ShareUtil {
             canvas.drawLine(40, y, 555, y, linePaint);
             y += 20;
 
-            for (Ledger e : entries) {
+            List<Ledger> sortedEntries = new ArrayList<>(entries);
+            Collections.sort(sortedEntries, (x, y1) -> {
+                int c = x.getDate().compareTo(y1.getDate());
+                return c != 0 ? c : Double.compare(x.getId(), y1.getId());
+            });
+
+            for (Ledger e : sortedEntries) {
                 if (y > 780) {
                     canvas.drawText("Page " + pageNum, 270, 810, subPaint);
                     pdfDoc.finishPage(page);

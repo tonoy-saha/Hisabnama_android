@@ -19,33 +19,42 @@ public class HomeFragment extends Fragment {
         LinearLayout cardOrders = view.findViewById(R.id.cardOrders);
         LinearLayout cardPersonal = view.findViewById(R.id.cardPersonal);
         LinearLayout cardWeather = view.findViewById(R.id.cardWeather);
-        LinearLayout cardMoreTools = view.findViewById(R.id.cardMoreTools);
 
-        cardBusiness.setOnClickListener(v -> {
-            if (getActivity() instanceof MainActivity) {
-                ((MainActivity) getActivity()).openTab(1); // Business Ledger tab
+        cardBusiness.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (getActivity() instanceof MainActivity) {
+                    ((MainActivity) getActivity()).openTab(1);
+                }
             }
         });
 
         if (cardOrders != null) {
-            cardOrders.setOnClickListener(v -> {
-                if (getActivity() instanceof MainActivity) {
-                    ((MainActivity) getActivity()).showOrders(); // Orders fragment
+            cardOrders.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (getActivity() instanceof MainActivity) {
+                        ((MainActivity) getActivity()).showOrders();
+                    }
                 }
             });
         }
 
-        cardPersonal.setOnClickListener(v -> {
-            if (getActivity() instanceof MainActivity) {
-                ((MainActivity) getActivity()).openTab(3); // Personal Ledger tab
+        cardPersonal.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (getActivity() instanceof MainActivity) {
+                    ((MainActivity) getActivity()).openTab(3);
+                }
             }
         });
 
-        cardWeather.setOnClickListener(v -> startActivity(new Intent(getContext(), WeatherActivity.class)));
-
-        if (cardMoreTools != null) {
-            cardMoreTools.setOnClickListener(v -> startActivity(new Intent(getContext(), MoreToolsActivity.class)));
-        }
+        cardWeather.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(getContext(), WeatherActivity.class));
+            }
+        });
 
         return view;
     }

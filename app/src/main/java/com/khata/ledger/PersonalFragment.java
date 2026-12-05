@@ -71,21 +71,33 @@ public class PersonalFragment extends Fragment {
         rvExpense.setAdapter(expenseAdapter);
         rvExpense.setLayoutManager(new LinearLayoutManager(getContext()));
 
-        btnAddExpense.setOnClickListener(v -> startActivity(new Intent(getContext(), ExpenseEntryActivity.class)));
-        btnReport.setOnClickListener(v -> startActivity(new Intent(getContext(), ReportActivity.class)));
+        btnAddExpense.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(getContext(), ExpenseEntryActivity.class));
+            }
+        });
+        btnReport.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(getContext(), ReportActivity.class));
+            }
+        });
 
-        btnClearExpense.setOnClickListener(v -> new AlertDialog.Builder(requireContext())
-                .setMessage(R.string.confirmClearExpense)
-                .setPositiveButton(R.string.yes, (d, w) -> {
-                    for (Expense e : DataStore.get().expenses) {
-                        DataStore.get().trackDeleteExpense(e.getId());
-                    }
-                    DataStore.get().expenses.clear();
-                    DataStore.get().save();
-                    refreshAll();
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show());
+        btnClearExpense.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                new AlertDialog.Builder(requireContext())
+                        .setMessage(R.string.confirmClearExpense)
+                        .setPositiveButton(R.string.yes, (d, w) -> {
+                            DataStore.get().expenses.clear();
+                            DataStore.get().save();
+                            refreshAll();
+                        })
+                        .setNegativeButton(R.string.cancel, null)
+                        .show();
+            }
+        });
 
         Util.watch(etSearch, () -> {
             String s = etSearch.getText().toString();
@@ -212,7 +224,12 @@ public class PersonalFragment extends Fragment {
 
         Button btnExportCsv = getView() != null ? getView().findViewById(R.id.btnExportCsv) : null;
         if (btnExportCsv != null) {
-            btnExportCsv.setOnClickListener(v -> CsvExportUtil.exportPersonalCsv(requireActivity()));
+            btnExportCsv.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    CsvExportUtil.exportPersonalCsv(requireActivity());
+                }
+            });
         }
 
         String labelText;
@@ -239,7 +256,6 @@ public class PersonalFragment extends Fragment {
         final int idx = ds.expenses.indexOf(expense);
         if (idx < 0) return;
         ds.expenses.remove(idx);
-        ds.trackDeleteExpense(expense.getId());
         ds.save();
         refresh();
         Snackbar.make(requireView(), R.string.deletedText, Snackbar.LENGTH_LONG)

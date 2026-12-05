@@ -48,4 +48,5 @@ dependencies {
     androidTestImplementation(libs.ext.junit)
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
     implementation("com.squareup.okhttp3:okhttp:3.14.9")
+    implementation("androidx.work:work-runtime:2.9.0")
 }

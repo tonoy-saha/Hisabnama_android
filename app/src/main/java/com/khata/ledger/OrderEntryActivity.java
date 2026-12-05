@@ -100,9 +100,24 @@ public class OrderEntryActivity extends AppCompatActivity {
 
         Util.setItems(this, spStatus, statusList);
 
-        btnBack.setOnClickListener(v -> finish());
-        btnSave.setOnClickListener(v -> submit());
-        btnCancel.setOnClickListener(v -> finish());
+        btnBack.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                finish();
+            }
+        });
+        btnSave.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                submit();
+            }
+        });
+        btnCancel.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                finish();
+            }
+        });
 
         if (editing != null) {
             tvPageTitle.setText("Edit Order");

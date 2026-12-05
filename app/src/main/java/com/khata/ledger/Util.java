@@ -111,6 +111,66 @@ public class Util {
         }
     }
 
+    /**
+     * Calculates customer's balance due = totalDebit - totalCredit.
+     * Positive = customer owes money (Due).
+     * Negative = customer overpaid (Advance).
+     */
+    public static double getPartyBalanceDue(java.util.List<Ledger> entries, String party) {
+        if (entries == null || party == null) return 0;
+        double debit = 0, credit = 0;
+        for (Ledger e : entries) {
+            if (party.equalsIgnoreCase(e.getParty())) {
+                if ("debit".equals(e.getType())) {
+                    debit += e.getAmount();
+                } else if ("credit".equals(e.getType())) {
+                    credit += e.getAmount();
+                }
+            }
+        }
+        return debit - credit;
+    }
+
+    /**
+     * Uses FIFO allocation: applies total credits to oldest debits first.
+     * Returns days since the oldest unpaid debit, or 0 if no unpaid debit exists.
+     */
+    public static long getPartyOverdueDays(java.util.List<Ledger> entries, String party) {
+        if (entries == null || party == null) return 0;
+
+        java.util.List<Ledger> partyEntries = new java.util.ArrayList<>();
+        double totalCredit = 0;
+
+        for (Ledger e : entries) {
+            if (party.equalsIgnoreCase(e.getParty())) {
+                if ("credit".equals(e.getType())) {
+                    totalCredit += e.getAmount();
+                } else if ("debit".equals(e.getType())) {
+                    partyEntries.add(e);
+                }
+            }
+        }
+
+        if (partyEntries.isEmpty()) return 0;
+
+        // Sort debits chronologically (oldest first)
+        java.util.Collections.sort(partyEntries, (x, y) -> {
+            int c = x.getDate().compareTo(y.getDate());
+            return c != 0 ? c : Double.compare(x.getId(), y.getId());
+        });
+
+        for (Ledger debitEntry : partyEntries) {
+            double amt = debitEntry.getAmount();
+            if (totalCredit >= amt) {
+                totalCredit -= amt;
+            } else {
+                return daysSince(debitEntry.getDate());
+            }
+        }
+
+        return 0;
+    }
+
     public static double parse(EditText e) {
         try {
             return Double.parseDouble(e.getText().toString().trim());

@@ -58,10 +58,6 @@
             android:name=".OrderEntryActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".MoreToolsActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
 
         <receiver
             android:name=".OverdueNotificationReceiver"

@@ -61,24 +61,21 @@ public class OverdueNotificationReceiver extends BroadcastReceiver {
         manager.notify(NOTIFICATION_ID, builder.build());
     }
 
-    private static int getOverdueCount(List<Ledger> entries) {
-        Map<String, double[]> bal = new HashMap<>();
-        Map<String, String> last = new HashMap<>();
+    public static int getOverdueCount(List<Ledger> entries) {
+        if (entries == null) return 0;
+        java.util.Set<String> parties = new java.util.HashSet<>();
         for (Ledger e : entries) {
-            double[] b = bal.get(e.getParty());
-            if (b == null) {
-                b = new double[]{0};
-                bal.put(e.getParty(), b);
+            if (!e.getParty().isEmpty()) {
+                parties.add(e.getParty());
             }
-            b[0] += "debit".equals(e.getType()) ? e.getAmount() : -e.getAmount();
-            String l = last.get(e.getParty());
-            if (l == null || e.getDate().compareTo(l) > 0) last.put(e.getParty(), e.getDate());
         }
         int count = 0;
-        for (Map.Entry<String, double[]> en : bal.entrySet()) {
-            double balance = en.getValue()[0];
-            long days = Util.daysSince(last.get(en.getKey()));
-            if (balance > 0 && days >= 30) count++;
+        for (String party : parties) {
+            double due = Util.getPartyBalanceDue(entries, party);
+            long days = Util.getPartyOverdueDays(entries, party);
+            if (due > 0 && days >= 30) {
+                count++;
+            }
         }
         return count;
     }

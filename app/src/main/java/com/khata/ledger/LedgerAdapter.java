@@ -60,8 +60,10 @@ public class LedgerAdapter extends RecyclerView.Adapter<LedgerAdapter.LedgerView
         holder.mDetail.setText(detail);
         holder.mDetail.setVisibility(detail.isEmpty() ? View.GONE : View.VISIBLE);
 
-        Double balance = balances.get(entry.getId());
-        holder.mBalance.setText(context.getString(R.string.psBalance) + ": " + Util.fmt(balance == null ? 0 : balance));
+        Double balanceDue = balances.get(entry.getId());
+        double due = balanceDue == null ? 0 : balanceDue;
+        String balLabel = due >= 0 ? context.getString(R.string.psBalanceDue) : context.getString(R.string.psBalanceAdvance);
+        holder.mBalance.setText(balLabel + ": ৳ " + Util.fmt(Math.abs(due)));
 
         holder.mEdit.setOnClickListener(new View.OnClickListener() {
             @Override

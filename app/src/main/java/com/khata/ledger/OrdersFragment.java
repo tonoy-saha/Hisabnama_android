@@ -100,21 +100,33 @@ public class OrdersFragment extends Fragment {
             }
         });
 
-        btnAddOrder.setOnClickListener(v -> startActivity(new Intent(getContext(), OrderEntryActivity.class)));
-        btnExportCsv.setOnClickListener(v -> CsvExportUtil.exportOrdersCsv(requireActivity()));
+        btnAddOrder.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(getContext(), OrderEntryActivity.class));
+            }
+        });
+        btnExportCsv.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                CsvExportUtil.exportOrdersCsv(requireActivity());
+            }
+        });
 
-        btnClearAll.setOnClickListener(v -> new AlertDialog.Builder(requireContext())
-                .setMessage(R.string.confirmClearOrders)
-                .setPositiveButton(R.string.yes, (d, w) -> {
-                    for (Order o : DataStore.get().orders) {
-                        DataStore.get().trackDeleteOrder(o.getId());
-                    }
-                    DataStore.get().orders.clear();
-                    DataStore.get().save();
-                    refreshAll();
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show());
+        btnClearAll.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                new AlertDialog.Builder(requireContext())
+                        .setMessage(R.string.confirmClearOrders)
+                        .setPositiveButton(R.string.yes, (d, w) -> {
+                            DataStore.get().orders.clear();
+                            DataStore.get().save();
+                            refreshAll();
+                        })
+                        .setNegativeButton(R.string.cancel, null)
+                        .show();
+            }
+        });
 
         return view;
     }
@@ -227,7 +239,7 @@ public class OrdersFragment extends Fragment {
                     order.setStatus(Order.STATUS_DELIVERED);
                     ds.save();
                     refresh();
-                    Util.toast(requireContext(), "Added to Business Ledger!");
+                    Util.toast(requireContext(), getString(R.string.addedToLedger));
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .show();
@@ -238,7 +250,6 @@ public class OrdersFragment extends Fragment {
         final int idx = ds.orders.indexOf(order);
         if (idx < 0) return;
         ds.orders.remove(idx);
-        ds.trackDeleteOrder(order.getId());
         ds.save();
         refreshAll();
         Snackbar.make(requireView(), R.string.deletedText, Snackbar.LENGTH_LONG)

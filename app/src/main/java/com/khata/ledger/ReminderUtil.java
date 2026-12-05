@@ -29,7 +29,7 @@ public class ReminderUtil {
 
     public static void callCustomer(Context context, String phone) {
         if (phone == null || phone.trim().isEmpty()) {
-            Toast.makeText(context, "Phone number is empty", Toast.LENGTH_SHORT).show();
+            Toast.makeText(context, context != null ? context.getString(R.string.phoneEmpty) : "Phone number is empty.", Toast.LENGTH_SHORT).show();
             return;
         }
         try {
@@ -42,7 +42,7 @@ public class ReminderUtil {
 
     public static void sendSms(Context context, String phone, String party, double balance) {
         if (phone == null || phone.trim().isEmpty()) {
-            Toast.makeText(context, "Phone number is empty", Toast.LENGTH_SHORT).show();
+            Toast.makeText(context, context != null ? context.getString(R.string.phoneEmpty) : "Phone number is empty.", Toast.LENGTH_SHORT).show();
             return;
         }
         String msg = getReminderMessage(context, party, balance);
@@ -57,7 +57,7 @@ public class ReminderUtil {
 
     public static void sendWhatsApp(Context context, String phone, String party, double balance) {
         if (phone == null || phone.trim().isEmpty()) {
-            Toast.makeText(context, "Phone number is empty", Toast.LENGTH_SHORT).show();
+            Toast.makeText(context, context != null ? context.getString(R.string.phoneEmpty) : "Phone number is empty.", Toast.LENGTH_SHORT).show();
             return;
         }
         String cleanPhone = phone.replaceAll("[^0-9+]", "");
@@ -82,7 +82,7 @@ public class ReminderUtil {
 
     public static void showReminderDialog(final Context context, final String party, final double balance) {
         if (balance <= 0) {
-            Toast.makeText(context, "No due balance for " + party, Toast.LENGTH_SHORT).show();
+            Toast.makeText(context, context != null ? context.getString(R.string.noDueForParty, party) : "No due balance for " + party, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -108,30 +108,42 @@ public class ReminderUtil {
             etPhone.setText(savedPhone);
         }
 
-        View.OnClickListener phoneSaver = v -> {
-            String ph = etPhone.getText().toString().trim();
-            if (!ph.isEmpty()) {
-                DataStore.get().partyContacts.put(party, ph);
-                DataStore.get().save();
+        final View.OnClickListener phoneSaver = new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String ph = etPhone.getText().toString().trim();
+                if (!ph.isEmpty()) {
+                    DataStore.get().partyContacts.put(party, ph);
+                    DataStore.get().save();
+                }
             }
         };
 
-        btnCall.setOnClickListener(v -> {
-            phoneSaver.onClick(v);
-            callCustomer(context, etPhone.getText().toString().trim());
-            dialog.dismiss();
+        btnCall.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                phoneSaver.onClick(v);
+                callCustomer(context, etPhone.getText().toString().trim());
+                dialog.dismiss();
+            }
         });
 
-        btnSms.setOnClickListener(v -> {
-            phoneSaver.onClick(v);
-            sendSms(context, etPhone.getText().toString().trim(), party, balance);
-            dialog.dismiss();
+        btnSms.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                phoneSaver.onClick(v);
+                sendSms(context, etPhone.getText().toString().trim(), party, balance);
+                dialog.dismiss();
+            }
         });
 
-        btnWhatsapp.setOnClickListener(v -> {
-            phoneSaver.onClick(v);
-            sendWhatsApp(context, etPhone.getText().toString().trim(), party, balance);
-            dialog.dismiss();
+        btnWhatsapp.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                phoneSaver.onClick(v);
+                sendWhatsApp(context, etPhone.getText().toString().trim(), party, balance);
+                dialog.dismiss();
+            }
         });
 
         dialog.show();
@@ -215,31 +227,43 @@ public class ReminderUtil {
             etPhone.setText(savedPhone);
         }
 
-        View.OnClickListener phoneSaver = v -> {
-            String ph = etPhone.getText().toString().trim();
-            if (!ph.isEmpty()) {
-                DataStore.get().partyContacts.put(order.getParty(), ph);
-                order.setPhone(ph);
-                DataStore.get().save();
+        final View.OnClickListener phoneSaver = new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String ph = etPhone.getText().toString().trim();
+                if (!ph.isEmpty()) {
+                    DataStore.get().partyContacts.put(order.getParty(), ph);
+                    order.setPhone(ph);
+                    DataStore.get().save();
+                }
             }
         };
 
-        btnCall.setOnClickListener(v -> {
-            phoneSaver.onClick(v);
-            callCustomer(context, etPhone.getText().toString().trim());
-            dialog.dismiss();
+        btnCall.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                phoneSaver.onClick(v);
+                callCustomer(context, etPhone.getText().toString().trim());
+                dialog.dismiss();
+            }
         });
 
-        btnSms.setOnClickListener(v -> {
-            phoneSaver.onClick(v);
-            sendOrderSms(context, etPhone.getText().toString().trim(), order);
-            dialog.dismiss();
+        btnSms.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                phoneSaver.onClick(v);
+                sendOrderSms(context, etPhone.getText().toString().trim(), order);
+                dialog.dismiss();
+            }
         });
 
-        btnWhatsapp.setOnClickListener(v -> {
-            phoneSaver.onClick(v);
-            sendOrderWhatsApp(context, etPhone.getText().toString().trim(), order);
-            dialog.dismiss();
+        btnWhatsapp.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                phoneSaver.onClick(v);
+                sendOrderWhatsApp(context, etPhone.getText().toString().trim(), order);
+                dialog.dismiss();
+            }
         });
 
         dialog.show();
