@@ -16,10 +16,16 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Same Firestore layout as the web app:
- *   users/{uid}/data/app   -> entries, stockEntries, expenseEntries, partyContacts, shopName, updatedAt
- *   priceHistory/{slug}    -> commodity, entries[{date, price, weather}]
- *   admins/{uid}           -> existence = admin
+ * Firestore layout with subcollections & SetOptions.merge() for scalability & multi-device sync:
+ *   users/{uid}/data/app                    -> partyContacts, shopName, updatedAt, entries[], stockEntries[], expenseEntries[], orderEntries[], noteEntries[], todoEntries[]
+ *   users/{uid}/data/app/entries/{id}        -> Ledger document
+ *   users/{uid}/data/app/stockEntries/{id}   -> Stock document
+ *   users/{uid}/data/app/expenseEntries/{id} -> Expense document
+ *   users/{uid}/data/app/orderEntries/{id}   -> Order document
+ *   users/{uid}/data/app/noteEntries/{id}    -> NoteItem document
+ *   users/{uid}/data/app/todoEntries/{id}    -> TodoItem document
+ *   priceHistory/{slug}                      -> commodity, entries[{date, price, weather}]
+ *   admins/{uid}                             -> existence = admin
  */
 public class DataStore {
     private static DataStore inst;
@@ -27,6 +33,10 @@ public class DataStore {
     public static DataStore get() {
         if (inst == null) inst = new DataStore();
         return inst;
+    }
+
+    public static boolean isInitialized() {
+        return inst != null;
     }
 
     public static void reset() { inst = null; }
@@ -46,6 +56,13 @@ public class DataStore {
     public boolean isAdmin = false;
     public Cb<String> onSyncError;
 
+    private final List<String> deletedEntries = new ArrayList<>();
+    private final List<String> deletedStock = new ArrayList<>();
+    private final List<String> deletedExpenses = new ArrayList<>();
+    private final List<String> deletedOrders = new ArrayList<>();
+    private final List<String> deletedNotes = new ArrayList<>();
+    private final List<String> deletedTodos = new ArrayList<>();
+
     private final FirebaseFirestore db = FirebaseFirestore.getInstance();
     private String uid;
     private boolean loaded = false;
@@ -54,6 +71,19 @@ public class DataStore {
     private final Runnable pushRun = new Runnable() {
         @Override public void run() { pushNow(); }
     };
+
+    public static String idKey(double id) {
+        long l = (long) id;
+        if ((double) l == id) return String.valueOf(l);
+        return String.valueOf(id).replace('.', '_');
+    }
+
+    public void trackDeleteLedger(double id) { deletedEntries.add(idKey(id)); }
+    public void trackDeleteStock(double id) { deletedStock.add(idKey(id)); }
+    public void trackDeleteExpense(double id) { deletedExpenses.add(idKey(id)); }
+    public void trackDeleteOrder(double id) { deletedOrders.add(idKey(id)); }
+    public void trackDeleteNote(double id) { deletedNotes.add(idKey(id)); }
+    public void trackDeleteTodo(double id) { deletedTodos.add(idKey(id)); }
 
     private DocumentReference docRef() {
         return db.collection("users").document(uid).collection("data").document("app");
@@ -84,13 +114,39 @@ public class DataStore {
             todos.clear();
             partyContacts.clear();
             shopName = "";
+
+            Map<Double, Ledger> entryMap = new HashMap<>();
+            Map<Double, Stock> stockMap = new HashMap<>();
+            Map<Double, Expense> expenseMap = new HashMap<>();
+            Map<Double, Order> orderMap = new HashMap<>();
+            Map<Double, NoteItem> noteMap = new HashMap<>();
+            Map<Double, TodoItem> todoMap = new HashMap<>();
+
             if (s != null && s.exists()) {
-                for (Map<String, Object> m : maps(s.get("entries"))) entries.add(Ledger.fromMap(m));
-                for (Map<String, Object> m : maps(s.get("stockEntries"))) stock.add(Stock.fromMap(m));
-                for (Map<String, Object> m : maps(s.get("expenseEntries"))) expenses.add(Expense.fromMap(m));
-                for (Map<String, Object> m : maps(s.get("orderEntries"))) orders.add(Order.fromMap(m));
-                for (Map<String, Object> m : maps(s.get("noteEntries"))) notes.add(NoteItem.fromMap(m));
-                for (Map<String, Object> m : maps(s.get("todoEntries"))) todos.add(TodoItem.fromMap(m));
+                for (Map<String, Object> m : maps(s.get("entries"))) {
+                    Ledger item = Ledger.fromMap(m);
+                    entryMap.put(item.getId(), item);
+                }
+                for (Map<String, Object> m : maps(s.get("stockEntries"))) {
+                    Stock item = Stock.fromMap(m);
+                    stockMap.put(item.getId(), item);
+                }
+                for (Map<String, Object> m : maps(s.get("expenseEntries"))) {
+                    Expense item = Expense.fromMap(m);
+                    expenseMap.put(item.getId(), item);
+                }
+                for (Map<String, Object> m : maps(s.get("orderEntries"))) {
+                    Order item = Order.fromMap(m);
+                    orderMap.put(item.getId(), item);
+                }
+                for (Map<String, Object> m : maps(s.get("noteEntries"))) {
+                    NoteItem item = NoteItem.fromMap(m);
+                    noteMap.put(item.getId(), item);
+                }
+                for (Map<String, Object> m : maps(s.get("todoEntries"))) {
+                    TodoItem item = TodoItem.fromMap(m);
+                    todoMap.put(item.getId(), item);
+                }
                 Object pc = s.get("partyContacts");
                 if (pc instanceof Map) {
                     for (Map.Entry<?, ?> en : ((Map<?, ?>) pc).entrySet()) {
@@ -99,8 +155,114 @@ public class DataStore {
                 }
                 shopName = Util.str(s.get("shopName"));
             }
-            loaded = true;
-            cb.on(true);
+
+            loadSubcollections(entryMap, stockMap, expenseMap, orderMap, noteMap, todoMap, () -> {
+                entries.clear();
+                entries.addAll(entryMap.values());
+                stock.clear();
+                stock.addAll(stockMap.values());
+                expenses.clear();
+                expenses.addAll(expenseMap.values());
+                orders.clear();
+                orders.addAll(orderMap.values());
+                notes.clear();
+                notes.addAll(noteMap.values());
+                todos.clear();
+                todos.addAll(todoMap.values());
+
+                loaded = true;
+                cb.on(true);
+            });
+        });
+    }
+
+    private void loadSubcollections(
+            Map<Double, Ledger> entryMap,
+            Map<Double, Stock> stockMap,
+            Map<Double, Expense> expenseMap,
+            Map<Double, Order> orderMap,
+            Map<Double, NoteItem> noteMap,
+            Map<Double, TodoItem> todoMap,
+            Runnable onDone) {
+
+        int[] pending = {6};
+        Runnable checkDone = () -> {
+            pending[0]--;
+            if (pending[0] <= 0) {
+                onDone.run();
+            }
+        };
+
+        docRef().collection("entries").get().addOnCompleteListener(t -> {
+            if (t.isSuccessful() && t.getResult() != null) {
+                for (DocumentSnapshot d : t.getResult().getDocuments()) {
+                    if (d.getData() != null) {
+                        Ledger item = Ledger.fromMap(d.getData());
+                        entryMap.put(item.getId(), item);
+                    }
+                }
+            }
+            checkDone.run();
+        });
+
+        docRef().collection("stockEntries").get().addOnCompleteListener(t -> {
+            if (t.isSuccessful() && t.getResult() != null) {
+                for (DocumentSnapshot d : t.getResult().getDocuments()) {
+                    if (d.getData() != null) {
+                        Stock item = Stock.fromMap(d.getData());
+                        stockMap.put(item.getId(), item);
+                    }
+                }
+            }
+            checkDone.run();
+        });
+
+        docRef().collection("expenseEntries").get().addOnCompleteListener(t -> {
+            if (t.isSuccessful() && t.getResult() != null) {
+                for (DocumentSnapshot d : t.getResult().getDocuments()) {
+                    if (d.getData() != null) {
+                        Expense item = Expense.fromMap(d.getData());
+                        expenseMap.put(item.getId(), item);
+                    }
+                }
+            }
+            checkDone.run();
+        });
+
+        docRef().collection("orderEntries").get().addOnCompleteListener(t -> {
+            if (t.isSuccessful() && t.getResult() != null) {
+                for (DocumentSnapshot d : t.getResult().getDocuments()) {
+                    if (d.getData() != null) {
+                        Order item = Order.fromMap(d.getData());
+                        orderMap.put(item.getId(), item);
+                    }
+                }
+            }
+            checkDone.run();
+        });
+
+        docRef().collection("noteEntries").get().addOnCompleteListener(t -> {
+            if (t.isSuccessful() && t.getResult() != null) {
+                for (DocumentSnapshot d : t.getResult().getDocuments()) {
+                    if (d.getData() != null) {
+                        NoteItem item = NoteItem.fromMap(d.getData());
+                        noteMap.put(item.getId(), item);
+                    }
+                }
+            }
+            checkDone.run();
+        });
+
+        docRef().collection("todoEntries").get().addOnCompleteListener(t -> {
+            if (t.isSuccessful() && t.getResult() != null) {
+                for (DocumentSnapshot d : t.getResult().getDocuments()) {
+                    if (d.getData() != null) {
+                        TodoItem item = TodoItem.fromMap(d.getData());
+                        todoMap.put(item.getId(), item);
+                    }
+                }
+            }
+            checkDone.run();
         });
     }
 
@@ -145,10 +307,63 @@ public class DataStore {
         m.put("partyContacts", new HashMap<>(partyContacts));
         m.put("shopName", shopName == null ? "" : shopName);
         m.put("updatedAt", FieldValue.serverTimestamp());
-        docRef().set(m).addOnFailureListener(e -> {
+
+        // Always use SetOptions.merge() so omitted fields are never deleted in main doc
+        docRef().set(m, SetOptions.merge()).addOnFailureListener(e -> {
             Log.e("Hisabnama", "Cloud sync failed", e);
             if (onSyncError != null) onSyncError.on("Cloud sync failed: " + e.getMessage());
         });
+
+        // Sync items into subcollections to prevent 1MB single-document limits
+        for (Ledger e : entries) {
+            docRef().collection("entries").document(idKey(e.getId())).set(e.toMap(), SetOptions.merge());
+        }
+        for (Stock e : stock) {
+            docRef().collection("stockEntries").document(idKey(e.getId())).set(e.toMap(), SetOptions.merge());
+        }
+        for (Expense e : expenses) {
+            docRef().collection("expenseEntries").document(idKey(e.getId())).set(e.toMap(), SetOptions.merge());
+        }
+        for (Order o : orders) {
+            docRef().collection("orderEntries").document(idKey(o.getId())).set(o.toMap(), SetOptions.merge());
+        }
+        for (NoteItem n : notes) {
+            docRef().collection("noteEntries").document(idKey(n.getId())).set(n.toMap(), SetOptions.merge());
+        }
+        for (TodoItem t : todos) {
+            docRef().collection("todoEntries").document(idKey(t.getId())).set(t.toMap(), SetOptions.merge());
+        }
+
+        // Delete removed items from subcollections
+        for (String id : new ArrayList<>(deletedEntries)) {
+            docRef().collection("entries").document(id).delete();
+        }
+        deletedEntries.clear();
+
+        for (String id : new ArrayList<>(deletedStock)) {
+            docRef().collection("stockEntries").document(id).delete();
+        }
+        deletedStock.clear();
+
+        for (String id : new ArrayList<>(deletedExpenses)) {
+            docRef().collection("expenseEntries").document(id).delete();
+        }
+        deletedExpenses.clear();
+
+        for (String id : new ArrayList<>(deletedOrders)) {
+            docRef().collection("orderEntries").document(id).delete();
+        }
+        deletedOrders.clear();
+
+        for (String id : new ArrayList<>(deletedNotes)) {
+            docRef().collection("noteEntries").document(id).delete();
+        }
+        deletedNotes.clear();
+
+        for (String id : new ArrayList<>(deletedTodos)) {
+            docRef().collection("todoEntries").document(id).delete();
+        }
+        deletedTodos.clear();
     }
 
     public void checkAdmin(final Cb<Boolean> cb) {

@@ -77,6 +77,9 @@ public class PersonalFragment extends Fragment {
         btnClearExpense.setOnClickListener(v -> new AlertDialog.Builder(requireContext())
                 .setMessage(R.string.confirmClearExpense)
                 .setPositiveButton(R.string.yes, (d, w) -> {
+                    for (Expense e : DataStore.get().expenses) {
+                        DataStore.get().trackDeleteExpense(e.getId());
+                    }
                     DataStore.get().expenses.clear();
                     DataStore.get().save();
                     refreshAll();
@@ -236,6 +239,7 @@ public class PersonalFragment extends Fragment {
         final int idx = ds.expenses.indexOf(expense);
         if (idx < 0) return;
         ds.expenses.remove(idx);
+        ds.trackDeleteExpense(expense.getId());
         ds.save();
         refresh();
         Snackbar.make(requireView(), R.string.deletedText, Snackbar.LENGTH_LONG)

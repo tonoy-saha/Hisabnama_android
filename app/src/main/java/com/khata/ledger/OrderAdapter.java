@@ -80,7 +80,7 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
 
         holder.mCall.setOnClickListener(v -> {
             if (phone == null || phone.trim().isEmpty()) {
-                ReminderUtil.showReminderDialog(context, order.getParty(), order.getAmount());
+                ReminderUtil.showOrderContactDialog(context, order);
             } else {
                 ReminderUtil.callCustomer(context, phone);
             }
@@ -88,17 +88,17 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
 
         holder.mSms.setOnClickListener(v -> {
             if (phone == null || phone.trim().isEmpty()) {
-                ReminderUtil.showReminderDialog(context, order.getParty(), order.getAmount());
+                ReminderUtil.showOrderContactDialog(context, order);
             } else {
-                ReminderUtil.sendSms(context, phone, order.getParty(), order.getAmount());
+                ReminderUtil.sendOrderSms(context, phone, order);
             }
         });
 
         holder.mWhatsapp.setOnClickListener(v -> {
             if (phone == null || phone.trim().isEmpty()) {
-                ReminderUtil.showReminderDialog(context, order.getParty(), order.getAmount());
+                ReminderUtil.showOrderContactDialog(context, order);
             } else {
-                ReminderUtil.sendWhatsApp(context, phone, order.getParty(), order.getAmount());
+                ReminderUtil.sendOrderWhatsApp(context, phone, order);
             }
         });
     }

@@ -131,6 +131,9 @@ public class LedgerFragment extends Fragment {
                 new AlertDialog.Builder(requireContext())
                         .setMessage(R.string.confirmClearLedger)
                         .setPositiveButton(R.string.yes, (d, w) -> {
+                            for (Ledger e : DataStore.get().entries) {
+                                DataStore.get().trackDeleteLedger(e.getId());
+                            }
                             DataStore.get().entries.clear();
                             DataStore.get().save();
                             partyFilter = ALL;
@@ -232,6 +235,7 @@ public class LedgerFragment extends Fragment {
             final double totCredit = c;
             final double totDebit = d;
             final double netBal = c - d;
+            final double dueBal = d - c;
             final String currentParty = partyFilter;
             final String currentPhone = ph;
             final List<Ledger> partyEntries = new ArrayList<>(base);
@@ -242,7 +246,12 @@ public class LedgerFragment extends Fragment {
                 btnShareStmt.setOnClickListener(v -> ShareUtil.shareStatementPdf(requireActivity(), currentParty, currentPhone, partyEntries, totCredit, totDebit, netBal));
             }
             if (btnRemindCustomer != null) {
-                btnRemindCustomer.setOnClickListener(v -> ReminderUtil.showReminderDialog(requireContext(), currentParty, netBal));
+                if (dueBal > 0) {
+                    btnRemindCustomer.setVisibility(View.VISIBLE);
+                    btnRemindCustomer.setOnClickListener(v -> ReminderUtil.showReminderDialog(requireContext(), currentParty, dueBal));
+                } else {
+                    btnRemindCustomer.setVisibility(View.GONE);
+                }
             }
 
             stmtCard.setVisibility(View.VISIBLE);
@@ -268,6 +277,7 @@ public class LedgerFragment extends Fragment {
         final int idx = ds.entries.indexOf(entry);
         if (idx < 0) return;
         ds.entries.remove(idx);
+        ds.trackDeleteLedger(entry.getId());
         ds.save();
         refreshAll();
         Snackbar.make(requireView(), R.string.deletedText, Snackbar.LENGTH_LONG)

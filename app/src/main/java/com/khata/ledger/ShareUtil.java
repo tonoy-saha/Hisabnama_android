@@ -138,7 +138,8 @@ public class ShareUtil {
     public static void shareStatementPdf(Activity activity, String party, String phone, List<Ledger> entries, double credit, double debit, double net) {
         try {
             PdfDocument pdfDoc = new PdfDocument();
-            PdfDocument.PageInfo pageInfo = new PdfDocument.PageInfo.Builder(595, 842, 1).create(); // A4
+            int pageNum = 1;
+            PdfDocument.PageInfo pageInfo = new PdfDocument.PageInfo.Builder(595, 842, pageNum).create(); // A4
             PdfDocument.Page page = pdfDoc.startPage(pageInfo);
             Canvas canvas = page.getCanvas();
 
@@ -191,7 +192,30 @@ public class ShareUtil {
             y += 20;
 
             for (Ledger e : entries) {
-                if (y > 800) break; // stay on one page for simplicity
+                if (y > 780) {
+                    canvas.drawText("Page " + pageNum, 270, 810, subPaint);
+                    pdfDoc.finishPage(page);
+                    pageNum++;
+                    pageInfo = new PdfDocument.PageInfo.Builder(595, 842, pageNum).create();
+                    page = pdfDoc.startPage(pageInfo);
+                    canvas = page.getCanvas();
+
+                    int headerY = 40;
+                    canvas.drawText(shopName + " - ACCOUNT STATEMENT", 40, headerY, boldPaint);
+                    canvas.drawText("Customer: " + party, 350, headerY, subPaint);
+                    headerY += 14;
+                    canvas.drawLine(40, headerY, 555, headerY, linePaint);
+                    headerY += 20;
+
+                    canvas.drawText("Date", 40, headerY, boldPaint);
+                    canvas.drawText("Type", 120, headerY, boldPaint);
+                    canvas.drawText("Details", 200, headerY, boldPaint);
+                    canvas.drawText("Amount (৳)", 460, headerY, boldPaint);
+                    headerY += 10;
+                    canvas.drawLine(40, headerY, 555, headerY, linePaint);
+                    y = headerY + 20;
+                }
+
                 canvas.drawText(e.getDate(), 40, y, subPaint);
                 canvas.drawText("credit".equals(e.getType()) ? "Credit" : "Debit", 120, y, subPaint);
                 String det = e.getCommodity();
@@ -202,6 +226,7 @@ public class ShareUtil {
                 y += 20;
             }
 
+            canvas.drawText("Page " + pageNum, 270, 810, subPaint);
             pdfDoc.finishPage(page);
 
             File file = new File(activity.getCacheDir(), "Statement_" + party.replaceAll("\\s+", "_") + ".pdf");

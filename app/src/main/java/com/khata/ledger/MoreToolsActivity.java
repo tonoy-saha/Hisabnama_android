@@ -141,6 +141,7 @@ public class MoreToolsActivity extends AppCompatActivity {
 
         notesAdapter = new NotesAdapter(DataStore.get().notes, note -> {
             DataStore.get().notes.remove(note);
+            DataStore.get().trackDeleteNote(note.getId());
             DataStore.get().save();
             notesAdapter.notifyDataSetChanged();
         });
@@ -180,6 +181,7 @@ public class MoreToolsActivity extends AppCompatActivity {
             @Override
             public void onDelete(TodoItem todo) {
                 DataStore.get().todos.remove(todo);
+                DataStore.get().trackDeleteTodo(todo.getId());
                 DataStore.get().save();
                 todosAdapter.notifyDataSetChanged();
             }

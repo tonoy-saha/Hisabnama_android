@@ -96,6 +96,9 @@ public class StockFragment extends Fragment {
                 new AlertDialog.Builder(requireContext())
                         .setMessage(R.string.confirmClearStock)
                         .setPositiveButton(R.string.yes, (d, w) -> {
+                            for (Stock s : DataStore.get().stock) {
+                                DataStore.get().trackDeleteStock(s.getId());
+                            }
                             DataStore.get().stock.clear();
                             DataStore.get().save();
                             filter = ALL;
@@ -215,6 +218,7 @@ public class StockFragment extends Fragment {
         final int idx = ds.stock.indexOf(stock);
         if (idx < 0) return;
         ds.stock.remove(idx);
+        ds.trackDeleteStock(stock.getId());
         ds.save();
         refreshAll();
         Snackbar.make(requireView(), R.string.deletedText, Snackbar.LENGTH_LONG)

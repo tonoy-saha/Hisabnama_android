@@ -140,6 +140,7 @@ public class Util {
     }
 
     public static String unitLabel(Context c, String unit) {
+        if (c == null) return unit != null ? unit : "";
         switch (unit) {
             case "kg": return c.getString(R.string.unitKg);
             case "piece": return c.getString(R.string.unitPiece);

@@ -106,6 +106,9 @@ public class OrdersFragment extends Fragment {
         btnClearAll.setOnClickListener(v -> new AlertDialog.Builder(requireContext())
                 .setMessage(R.string.confirmClearOrders)
                 .setPositiveButton(R.string.yes, (d, w) -> {
+                    for (Order o : DataStore.get().orders) {
+                        DataStore.get().trackDeleteOrder(o.getId());
+                    }
                     DataStore.get().orders.clear();
                     DataStore.get().save();
                     refreshAll();
@@ -235,6 +238,7 @@ public class OrdersFragment extends Fragment {
         final int idx = ds.orders.indexOf(order);
         if (idx < 0) return;
         ds.orders.remove(idx);
+        ds.trackDeleteOrder(order.getId());
         ds.save();
         refreshAll();
         Snackbar.make(requireView(), R.string.deletedText, Snackbar.LENGTH_LONG)
