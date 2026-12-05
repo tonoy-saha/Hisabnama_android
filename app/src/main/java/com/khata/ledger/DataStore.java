@@ -38,6 +38,9 @@ public class DataStore {
     public final List<Ledger> entries = new ArrayList<>();
     public final List<Stock> stock = new ArrayList<>();
     public final List<Expense> expenses = new ArrayList<>();
+    public final List<Order> orders = new ArrayList<>();
+    public final List<NoteItem> notes = new ArrayList<>();
+    public final List<TodoItem> todos = new ArrayList<>();
     public final Map<String, String> partyContacts = new HashMap<>();
     public String shopName = "";
     public boolean isAdmin = false;
@@ -76,12 +79,18 @@ public class DataStore {
             entries.clear();
             stock.clear();
             expenses.clear();
+            orders.clear();
+            notes.clear();
+            todos.clear();
             partyContacts.clear();
             shopName = "";
             if (s != null && s.exists()) {
                 for (Map<String, Object> m : maps(s.get("entries"))) entries.add(Ledger.fromMap(m));
                 for (Map<String, Object> m : maps(s.get("stockEntries"))) stock.add(Stock.fromMap(m));
                 for (Map<String, Object> m : maps(s.get("expenseEntries"))) expenses.add(Expense.fromMap(m));
+                for (Map<String, Object> m : maps(s.get("orderEntries"))) orders.add(Order.fromMap(m));
+                for (Map<String, Object> m : maps(s.get("noteEntries"))) notes.add(NoteItem.fromMap(m));
+                for (Map<String, Object> m : maps(s.get("todoEntries"))) todos.add(TodoItem.fromMap(m));
                 Object pc = s.get("partyContacts");
                 if (pc instanceof Map) {
                     for (Map.Entry<?, ?> en : ((Map<?, ?>) pc).entrySet()) {
@@ -120,9 +129,19 @@ public class DataStore {
         for (Stock e : stock) b.add(e.toMap());
         List<Map<String, Object>> c = new ArrayList<>();
         for (Expense e : expenses) c.add(e.toMap());
+        List<Map<String, Object>> d = new ArrayList<>();
+        for (Order o : orders) d.add(o.toMap());
+        List<Map<String, Object>> eNotes = new ArrayList<>();
+        for (NoteItem n : notes) eNotes.add(n.toMap());
+        List<Map<String, Object>> eTodos = new ArrayList<>();
+        for (TodoItem t : todos) eTodos.add(t.toMap());
+
         m.put("entries", a);
         m.put("stockEntries", b);
         m.put("expenseEntries", c);
+        m.put("orderEntries", d);
+        m.put("noteEntries", eNotes);
+        m.put("todoEntries", eTodos);
         m.put("partyContacts", new HashMap<>(partyContacts));
         m.put("shopName", shopName == null ? "" : shopName);
         m.put("updatedAt", FieldValue.serverTimestamp());

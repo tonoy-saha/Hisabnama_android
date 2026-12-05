@@ -80,6 +80,14 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="Export Stock Records CSV" />
+
+            <Button
+                android:id="@+id/btnExportOrders"
+                style="@style/Khata.Button.Ghost"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Export Customer Orders CSV" />
         </LinearLayout>
 
         <Button

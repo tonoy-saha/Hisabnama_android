@@ -105,6 +105,35 @@ public class CsvExportUtil {
         }
     }
 
+    public static void exportOrdersCsv(Activity activity) {
+        try {
+            List<Order> list = DataStore.get().orders;
+            StringBuilder sb = new StringBuilder();
+            sb.append("Date,Party,Phone,Commodity,Quantity,Unit,Amount,Status,Note\n");
+            for (Order o : list) {
+                sb.append(escape(o.getDate())).append(",")
+                        .append(escape(o.getParty())).append(",")
+                        .append(escape(o.getPhone())).append(",")
+                        .append(escape(o.getCommodity())).append(",")
+                        .append(o.getQuantity()).append(",")
+                        .append(escape(o.getUnit())).append(",")
+                        .append(o.getAmount()).append(",")
+                        .append(escape(o.getStatus())).append(",")
+                        .append(escape(o.getNote())).append("\n");
+            }
+
+            File file = new File(activity.getCacheDir(), "customer_orders.csv");
+            FileWriter writer = new FileWriter(file);
+            writer.write(sb.toString());
+            writer.flush();
+            writer.close();
+
+            shareCsvFile(activity, file, "Customer Orders CSV");
+        } catch (Exception e) {
+            Toast.makeText(activity, "Export failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+
     private static void shareCsvFile(Activity activity, File file, String title) {
         Uri uri = FileProvider.getUriForFile(activity, AUTHORITY, file);
         Intent intent = new Intent(Intent.ACTION_SEND);

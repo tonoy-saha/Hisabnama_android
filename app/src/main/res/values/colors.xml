@@ -3,14 +3,14 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- Brand blues -->
-    <color name="brandBlue">#1D4ED8</color>
-    <color name="brandBlueDark">#1E3A8A</color>
-    <color name="brandBlueLight">#EFF4FF</color>
-    <color name="accent">#BFDBFE</color>
+    <!-- Brand Teal-Emerald Slate -->
+    <color name="brandBlue">#0F766E</color>
+    <color name="brandBlueDark">#115E59</color>
+    <color name="brandBlueLight">#F0FDFA</color>
+    <color name="accent">#99F6E4</color>
     <color name="onBrandMuted">#CCFFFFFF</color>
 
-    <!-- Surfaces (white) -->
+    <!-- Surfaces (white & slate) -->
     <color name="surface">#FFFFFFFF</color>
     <color name="surfaceAlt">#F1F5F9</color>
     <color name="card">#FFFFFFFF</color>
@@ -20,7 +20,7 @@
     <color name="textPrimary">#0F172A</color>
     <color name="textSecondary">#64748B</color>
 
-    <!-- Money -->
-    <color name="debitRed">#DC2626</color>
-    <color name="creditBlue">#2563EB</color>
+    <!-- Money & Accounting -->
+    <color name="debitRed">#E11D48</color>
+    <color name="creditBlue">#059669</color>
 </resources>

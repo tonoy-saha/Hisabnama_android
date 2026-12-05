@@ -193,6 +193,10 @@ public class MainActivity extends AppCompatActivity {
         highlight(1);
     }
 
+    public void showOrders() {
+        loadFragment(new OrdersFragment());
+    }
+
     public void openTab(int tab) {
         currentTab = tab;
         Fragment fragment;

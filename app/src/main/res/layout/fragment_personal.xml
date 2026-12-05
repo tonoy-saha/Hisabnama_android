@@ -84,13 +84,27 @@
                 android:layout_marginStart="8dp"
                 android:text="@string/reportHeading" />
         </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal">
+
+            <Spinner
+                android:id="@+id/spMonthFilter"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_input" />
+        </LinearLayout>
+
         <EditText
             android:id="@+id/etSearch"
             style="@style/Khata.Input"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:hint="@string/searchPlaceholder"
+            android:layout_marginTop="8dp"
+            android:hint="Search category, note or date (yyyy-mm-dd)..."
             android:inputType="text" />
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvExpense"
